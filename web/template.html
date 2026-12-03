@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#203a83">
+<title>Email Authentication Rollout Lab | Jin Tae Kim</title>
+<meta property="og:title" content="Email Authentication Rollout Lab | Jin Tae Kim">
+<meta property="og:description" content="Trace a payroll authentication failure through receiver reports, repair and regression.">
+<meta property="og:image" content="https://jintkim12.github.io/dmarc-rollout-lab/preview.png">
+<link rel="stylesheet" href="web/styles.css"><script defer src="web/explorer.js"></script></head>
+<body><a class="skip" href="#main">Skip to analysis</a>
+<header><nav><a class="wordmark" href="https://github.com/jintkim12">Jin Tae Kim</a><span class="area">/ &nbsp; Cybersecurity portfolio</span>
+<a class="source" href="https://github.com/jintkim12/dmarc-rollout-lab">View source ↗</a></nav></header>
+<main id="main">
+<div class="intro"><div><p class="overline">Email security engineering</p><h1>Email authentication<br class="desktop"> rollout lab</h1></div>
+<p class="intro-copy">Which legitimate senders could be affected by DMARC enforcement? Compare receiver reports before a payroll fix, after the fix, and when the signing setup breaks again.</p></div>
+<section class="controls" aria-label="Simulation controls"><fieldset><legend>Report set</legend><div class="switch" id="stages"></div></fieldset>
+<fieldset><legend>Identifier alignment</legend><div class="switch" id="modes"></div></fieldset><p id="mode-note" class="mode-note"></p></section>
+<section class="kpis" aria-label="Selected report totals"><div class="key"><span>Approved traffic at risk</span><strong id="risk">—</strong><small>Reported count failing DMARC</small></div>
+<div><span>Aligned traffic</span><strong id="aligned">—</strong><small>SPF or DKIM aligned and passed</small></div>
+<div><span>Unattributed failures</span><strong id="unknown">—</strong><small>Ownership needs review</small></div>
+<div><span>Reported volume</span><strong id="volume">—</strong><small>Across accepted reports</small></div></section>
+<div class="workbench">
+<section class="sources panel"><h2>Sender comparison</h2><p>Choose a source to inspect its authentication results.</p><div class="legend"><span><i class="dot pass"></i>Aligned</span><span><i class="dot fail"></i>Failed</span></div>
+<div id="sources"></div><p class="scale-note">Each bar shows a source’s share of aligned and failed traffic.</p></section>
+<section class="inspection panel" aria-labelledby="selected"><p class="overline light">Source evidence</p><h2 id="selected">—</h2>
+<div class="status" id="classification"></div><p class="decision" id="decision" aria-live="polite"></p>
+<dl><div><dt>SPF passed and aligned</dt><dd id="spf">—</dd></div><div><dt>DKIM passed and aligned</dt><dd id="dkim">—</dd></div><div><dt>Total reported for source</dt><dd id="total-source">—</dd></div></dl>
+<a href="#records">Inspect receiver records ↓</a></section></div>
+<section class="records" id="records"><div class="section-title"><div><p class="overline">Audit trail</p><h2>Receiver records</h2></div><label>Report date <select id="day"><option value="">All dates</option></select></label></div>
+<p id="scope"></p><div class="table-wrap"><table><thead><tr><th>Report / source IP</th><th>Header From</th><th>SPF evidence</th><th>DKIM evidence</th><th>DMARC</th><th>Count</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="intake"><div><h2>Report intake</h2><p id="intake"></p></div><details><summary>Inspect ingestion decisions</summary><ul id="issues"></ul></details></section>
+<footer><p>Independent lab with synthetic aggregate reports. A failed alignment check identifies mail subject to receiver policy. Each receiver makes its own delivery decision.</p><div><a href="ENGINEERING.md">Engineering notes</a><a href="report.json">Download evidence</a></div></footer>
+<noscript>Enable JavaScript for the explorer, or open the <a href="report.json">report data</a>.</noscript>
+</main><script id="report" type="application/json">__AGGREGATE_REPORT__</script></body></html>

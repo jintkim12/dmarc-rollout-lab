@@ -1,0 +1,5350 @@
+{
+  "title": "Email Authentication Rollout Lab",
+  "scenarios": [
+    {
+      "id": "baseline",
+      "label": "Before repair",
+      "description": "Payroll authenticates with its vendor's domain. The visible From domain has no aligned signature.",
+      "ingestion": {
+        "files": 9,
+        "accepted": 4,
+        "duplicates": 1,
+        "quarantined": 4,
+        "issues": [
+          {
+            "file": "conflict-A.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "conflict-B.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "overlap-A.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "overlap-B.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "redelivery-beacon.xml",
+            "status": "duplicate",
+            "reason": "Normalized XML matches 2026-11-18-beacon.xml"
+          }
+        ]
+      },
+      "policies": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1810,
+            "failed": 150,
+            "approved_at_risk": 100,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 200,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 200
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 0,
+              "failed": 100,
+              "approved_at_risk": 100,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 1043,
+              "failed": 78,
+              "approved_at_risk": 56,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 767,
+              "failed": 72,
+              "approved_at_risk": 44,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "id": "strict",
+          "label": "Strict alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1610,
+            "failed": 350,
+            "approved_at_risk": 300,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 0,
+              "failed": 200,
+              "approved_at_risk": 200,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 0,
+              "failed": 100,
+              "approved_at_risk": 100,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 933,
+              "failed": 188,
+              "approved_at_risk": 166,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 677,
+              "failed": 162,
+              "approved_at_risk": 134,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repaired",
+      "label": "After repair",
+      "description": "Payroll adds a passing signature using its exact From domain. Other sending streams and counts stay fixed.",
+      "ingestion": {
+        "files": 9,
+        "accepted": 4,
+        "duplicates": 1,
+        "quarantined": 4,
+        "issues": [
+          {
+            "file": "conflict-A.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "conflict-B.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "overlap-A.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "overlap-B.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "redelivery-beacon.xml",
+            "status": "duplicate",
+            "reason": "Normalized XML matches 2026-11-18-beacon.xml"
+          }
+        ]
+      },
+      "policies": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1910,
+            "failed": 50,
+            "approved_at_risk": 0,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 200,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 200
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 100,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 100
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 1099,
+              "failed": 22,
+              "approved_at_risk": 0,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 811,
+              "failed": 28,
+              "approved_at_risk": 0,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "id": "strict",
+          "label": "Strict alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1710,
+            "failed": 250,
+            "approved_at_risk": 200,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 0,
+              "failed": 200,
+              "approved_at_risk": 200,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 100,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 100
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 989,
+              "failed": 132,
+              "approved_at_risk": 110,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 721,
+              "failed": 118,
+              "approved_at_risk": 90,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regression",
+      "label": "Signing regression",
+      "description": "On day two the payroll signature under selector pay-b fails. The vendor's own signature still passes.",
+      "ingestion": {
+        "files": 9,
+        "accepted": 4,
+        "duplicates": 1,
+        "quarantined": 4,
+        "issues": [
+          {
+            "file": "conflict-A.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "conflict-B.xml",
+            "status": "quarantined",
+            "reason": "Report ID reused for different content"
+          },
+          {
+            "file": "overlap-A.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "overlap-B.xml",
+            "status": "quarantined",
+            "reason": "Reporting intervals overlap for this receiver and policy"
+          },
+          {
+            "file": "redelivery-beacon.xml",
+            "status": "duplicate",
+            "reason": "Normalized XML matches 2026-11-18-beacon.xml"
+          }
+        ]
+      },
+      "policies": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1866,
+            "failed": 94,
+            "approved_at_risk": 44,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 200,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 200
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 56,
+              "failed": 44,
+              "approved_at_risk": 44,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 56
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 1099,
+              "failed": 22,
+              "approved_at_risk": 0,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 767,
+              "failed": 72,
+              "approved_at_risk": 44,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "fail",
+                  "selector": "pay-b",
+                  "aligned": false,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": true
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "fail",
+                  "selector": "pay-b",
+                  "aligned": false,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        },
+        {
+          "id": "strict",
+          "label": "Strict alignment",
+          "summary": {
+            "volume": 1960,
+            "aligned": 1666,
+            "failed": 294,
+            "approved_at_risk": 244,
+            "approved_volume": 1900,
+            "unattributed_volume": 60,
+            "unattributed_failed": 50
+          },
+          "sources": [
+            {
+              "id": "workforce",
+              "label": "Workforce mail",
+              "classification": "Approved",
+              "volume": 1600,
+              "aligned": 1600,
+              "failed": 0,
+              "approved_at_risk": 0,
+              "approved_volume": 1600,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 1600,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "alerts",
+              "label": "Service alerts",
+              "classification": "Approved",
+              "volume": 200,
+              "aligned": 0,
+              "failed": 200,
+              "approved_at_risk": 200,
+              "approved_volume": 200,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 0
+            },
+            {
+              "id": "payroll",
+              "label": "Payroll notices",
+              "classification": "Approved",
+              "volume": 100,
+              "aligned": 56,
+              "failed": 44,
+              "approved_at_risk": 44,
+              "approved_volume": 100,
+              "unattributed_volume": 0,
+              "unattributed_failed": 0,
+              "spf_aligned": 0,
+              "dkim_aligned": 56
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed",
+              "classification": "Unattributed",
+              "volume": 60,
+              "aligned": 10,
+              "failed": 50,
+              "approved_at_risk": 0,
+              "approved_volume": 0,
+              "unattributed_volume": 60,
+              "unattributed_failed": 50,
+              "spf_aligned": 0,
+              "dkim_aligned": 10
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-18",
+              "volume": 1121,
+              "aligned": 989,
+              "failed": 132,
+              "approved_at_risk": 110,
+              "approved_volume": 1096,
+              "unattributed_volume": 25,
+              "unattributed_failed": 22
+            },
+            {
+              "day": "2026-11-19",
+              "volume": 839,
+              "aligned": 677,
+              "failed": 162,
+              "approved_at_risk": 134,
+              "approved_volume": 804,
+              "unattributed_volume": 35,
+              "unattributed_failed": 28
+            }
+          ],
+          "rows": [
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 410,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 48,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 24,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 12,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 2,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Be-2026-11-18",
+              "reporter": "Beacon",
+              "file": "2026-11-18-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 520,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 62,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 32,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "pay-a",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 10,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 1,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-18",
+              "report_id": "Me-2026-11-18",
+              "reporter": "Meridian",
+              "file": "2026-11-18-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 290,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 34,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 16,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "fail",
+                  "selector": "pay-b",
+                  "aligned": false,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 15,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 4,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Be-2026-11-19",
+              "reporter": "Beacon",
+              "file": "2026-11-19-beacon.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            },
+            {
+              "ip": "192.0.2.10",
+              "header_from": "northstar.example",
+              "envelope_from": "northstar.example",
+              "count": 380,
+              "spf": [
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "pass",
+              "reported_dkim": "fail",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "workforce",
+              "source_label": "Workforce mail",
+              "classification": "Approved",
+              "approval": "MAIL-104",
+              "aligned": true
+            },
+            {
+              "ip": "198.51.100.25",
+              "header_from": "alerts.northstar.example",
+              "envelope_from": "relay.bulkdesk.example",
+              "count": 56,
+              "spf": [
+                {
+                  "domain": "relay.bulkdesk.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "bulkdesk.example",
+                  "result": "pass",
+                  "selector": "provider",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "northstar.example",
+                  "result": "pass",
+                  "selector": "alerts-a",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "alerts",
+              "source_label": "Service alerts",
+              "classification": "Approved",
+              "approval": "MAIL-116",
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "bounce.paypost.example",
+              "count": 28,
+              "spf": [
+                {
+                  "domain": "bounce.paypost.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "paypost.example",
+                  "result": "pass",
+                  "selector": "vendor-a",
+                  "aligned": false,
+                  "domain_matches": false
+                },
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "fail",
+                  "selector": "pay-b",
+                  "aligned": false,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "payroll",
+              "source_label": "Payroll notices",
+              "classification": "Approved",
+              "approval": "MAIL-122",
+              "aligned": false
+            },
+            {
+              "ip": "192.0.2.77",
+              "header_from": "northstar.example",
+              "envelope_from": "return.unknown.example",
+              "count": 13,
+              "spf": [
+                {
+                  "domain": "return.unknown.example",
+                  "result": "fail",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "unknown.example",
+                  "result": "fail",
+                  "selector": "unknown",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "fail",
+              "receiver_disposition": "none",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": false
+            },
+            {
+              "ip": "203.0.113.40",
+              "header_from": "payroll.northstar.example",
+              "envelope_from": "postroom.example",
+              "count": 3,
+              "spf": [
+                {
+                  "domain": "postroom.example",
+                  "result": "pass",
+                  "scope": "mfrom",
+                  "aligned": false,
+                  "domain_matches": false
+                }
+              ],
+              "dkim": [
+                {
+                  "domain": "payroll.northstar.example",
+                  "result": "pass",
+                  "selector": "legacy",
+                  "aligned": true,
+                  "domain_matches": true
+                }
+              ],
+              "reported_spf": "fail",
+              "reported_dkim": "pass",
+              "receiver_disposition": "pass",
+              "day": "2026-11-19",
+              "report_id": "Me-2026-11-19",
+              "reporter": "Meridian",
+              "file": "2026-11-19-meridian.xml",
+              "source_id": "unattributed",
+              "source_label": "Unattributed",
+              "classification": "Unattributed",
+              "approval": null,
+              "aligned": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "scenario": "baseline",
+      "policy": "relaxed",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 100,
+      "unattributed_failed": 50
+    },
+    {
+      "scenario": "baseline",
+      "policy": "strict",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 300,
+      "unattributed_failed": 50
+    },
+    {
+      "scenario": "repaired",
+      "policy": "relaxed",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 0,
+      "unattributed_failed": 50
+    },
+    {
+      "scenario": "repaired",
+      "policy": "strict",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 200,
+      "unattributed_failed": 50
+    },
+    {
+      "scenario": "regression",
+      "policy": "relaxed",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 44,
+      "unattributed_failed": 50
+    },
+    {
+      "scenario": "regression",
+      "policy": "strict",
+      "volume": 1960,
+      "approved_volume": 1900,
+      "approved_at_risk": 244,
+      "unattributed_failed": 50
+    }
+  ],
+  "notes": [
+    "Counts are receiver aggregate observations. Message-level deduplication and delivery outcomes are unavailable.",
+    "Approved streams match a separately recorded source IP, author domain and envelope domain.",
+    "Relaxed alignment uses explicit organizational boundaries for the reserved exercise domains."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "author_policy": "northstar.example",
+  "org_domains": ["northstar.example", "paypost.example", "postroom.example", "bulkdesk.example", "unknown.example"],
+  "approved": [
+    {"id":"workforce","label":"Workforce mail","ip":"192.0.2.10","header_from":"northstar.example","envelope_from":"northstar.example","owner":"Messaging operations","approval":"MAIL-104"},
+    {"id":"alerts","label":"Service alerts","ip":"198.51.100.25","header_from":"alerts.northstar.example","envelope_from":"relay.bulkdesk.example","owner":"Service reliability","approval":"MAIL-116"},
+    {"id":"payroll","label":"Payroll notices","ip":"203.0.113.40","header_from":"payroll.northstar.example","envelope_from":"bounce.paypost.example","owner":"Payroll systems","approval":"MAIL-122"}
+  ],
+  "scope": "Synthetic service-owner attestations for specific IP, author domain and envelope domain combinations. Attributed observation counts describe this fixture only."
+}

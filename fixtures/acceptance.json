@@ -1,0 +1,8 @@
+[
+  {"scenario":"baseline","policy":"relaxed","volume":1960,"approved_volume":1900,"approved_at_risk":100,"unattributed_failed":50},
+  {"scenario":"baseline","policy":"strict","volume":1960,"approved_volume":1900,"approved_at_risk":300,"unattributed_failed":50},
+  {"scenario":"repaired","policy":"relaxed","volume":1960,"approved_volume":1900,"approved_at_risk":0,"unattributed_failed":50},
+  {"scenario":"repaired","policy":"strict","volume":1960,"approved_volume":1900,"approved_at_risk":200,"unattributed_failed":50},
+  {"scenario":"regression","policy":"relaxed","volume":1960,"approved_volume":1900,"approved_at_risk":44,"unattributed_failed":50},
+  {"scenario":"regression","policy":"strict","volume":1960,"approved_volume":1900,"approved_at_risk":244,"unattributed_failed":50}
+]
