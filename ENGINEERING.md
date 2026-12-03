@@ -1,10 +1,44 @@
-# Engineering notes
+# MAIL-122 review notes
 
-The fixture freezes receiver coverage and sending volume so that one change to a payroll signature can be isolated. Each replay is a counterfactual of the **same two reporting days**. Adding counts across the three replays would triple-count the experiment.
+The two receivers in this exercise are Beacon and Meridian. Both report the same two UTC dates, November 18 and 19, 2026. Each replay uses the same sender inventory and message volumes. Only the payroll signing results change. The three replay totals therefore represent three versions of one workload.
 
-## Reproduce the result
+## The record behind the 44
 
-From the repository root with Python 3.11+, run the following. The replay uses only the standard library.
+Meridian’s November 19 regression report groups 28 observations under source IP `203.0.113.40`. Its envelope sender is `bounce.paypost.example` and its From domain is `payroll.northstar.example`. Those three values match the Payroll systems entry MAIL-122. [Meridian XML](fixtures/regression/2026-11-19-meridian.xml) · [Owner inventory](fixtures/inventory.json)
+
+| Receiver evidence in that row | Result | What it establishes |
+| --- | --- | --- |
+| SPF, MAIL FROM `bounce.paypost.example` | Pass | The envelope sender authenticated under the vendor’s domain. |
+| DKIM, `d=paypost.example`, `s=vendor-a` | Pass | The vendor signature verified. Its domain differs from payroll’s. |
+| DKIM, `d=payroll.northstar.example`, `s=pay-b` | Fail | The signature carrying the payroll domain failed verification. |
+
+Beacon counts 16 more in the same state. That accounts for all 44 approved failures under relaxed alignment after the regression. In the repaired fixture both receivers report `pay-a` passing for the payroll domain. The failed signature under `pay-b` is enough to pinpoint the affected stream and selector. Aggregate XML alone cannot distinguish a missing key, a signing problem or an in-transit change. [Beacon’s regression record](fixtures/regression/2026-11-19-beacon.xml) · [Meridian after the repair](fixtures/repaired/2026-11-19-meridian.xml)
+
+A separate record uses the same source IP, the payroll From domain and a passing payroll signature under selector `legacy`. Its envelope sender is `postroom.example`. MAIL-122 covers `bounce.paypost.example`, so those 10 passing observations stay unattributed. Another 50 unattributed observations fail. Both groups need an owner before their traffic can inform the approved-sender decision. [November 18 Beacon XML](fixtures/baseline/2026-11-18-beacon.xml)
+
+## Why four reports count
+
+Each replay reads nine XML deliveries and admits four primary daily reports containing 20 rows. The other five files each have a reason for exclusion. [Disputed XML files](fixtures/intake-exceptions)
+
+| Input | Intake decision |
+| --- | --- |
+| Beacon resends its November 18 report | The reporter, policy domain, report ID and canonical XML digest match. Count it once. |
+| Delta uses ID `D-42` twice | The payloads differ. Quarantine both versions, whichever arrived first. |
+| Zenith submits `Z-81` and `Z-82` | The time intervals overlap for one reporter and policy. Quarantine both reports. |
+
+I excluded both Zenith reports because their rows give period totals. They give no way to subtract just the observations inside the overlap. The cost is losing any legitimate coverage outside it. Different receivers may cover the same hours. Their counts describe separately reported observations and cannot be deduplicated to unique messages.
+
+The intake computes SHA-256 over canonical XML, groups by case-folded receiver name, policy domain and report ID, then compares inclusive begin/end timestamps. Whitespace changes survive redelivery checks. Reordered records count as a changed payload. Reporter names come from the supplied files. Sender authentication for the report transport and reconciliation of receiver aliases are outside the exercise. All 19 checked-in XML files passed a separate validation against the RFC 9990 Appendix A schema, including the four disputed files. [Aggregate reporting schema](https://www.rfc-editor.org/rfc/rfc9990.html#appendix-A)
+
+## What the replay assumes
+
+For DMARC to pass, at least one of the reported SPF or DKIM identities must authenticate and align with the visible From domain. The evaluator checks each DKIM signature separately and uses the SPF MAIL FROM identity. Strict alignment requires exact normalized domain equality. Relaxed alignment looks up the longest matching organizational domain at a DNS label boundary in the fixture registry. Unknown boundaries quarantine the report. The receiver supplies the raw authentication results. No DNS query or cryptographic re-verification takes place. [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html) · [Exercise domain registry](fixtures/inventory.json)
+
+The input profile accepts plain UTF-8 XML up to 2 MB in the DMARC 2.0 namespace, one UTC date per interval, the exercise policy domain, a monitoring policy and relaxed published alignment. The parser excludes DTDs and requires an explicit, nonempty envelope identity. The source totals describe this bounded corpus. Actual delivery decisions depend on receiver policy. [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990.html)
+
+## Check the arithmetic
+
+The receiver fixture builder and the replay evaluator share no decision code. The tests compare the recomputed relaxed result with both mechanism verdicts in every accepted row, then check all six exposure totals against a separate acceptance matrix. They also exercise shared IPs, conflicting report IDs, interval boundaries and the November 19 regression. [Acceptance matrix](fixtures/acceptance.json) · [Regression tests](test_engine.py)
 
 ```sh
 python fixtures/build_reports.py
@@ -12,30 +46,4 @@ python engine.py --check
 python -m unittest discover -v
 ```
 
-The fixture builder reproduces the XML from a separately authored synthetic receiver schedule. The evaluator reparses the actual XML on disk. Run `python engine.py` to write a fresh report, or pass `--fixtures` and `--output` to replay an alternate fixture directory. For a new scenario to be comparable, keep its reporting periods, receiving organizations and stream volumes fixed.
-
-## Rollout decision
-
-| Scenario | Approved observations | At risk under relaxed alignment | At risk under strict alignment |
-|---|---:|---:|---:|
-| Before repair | 1,900 | 100 | 300 |
-| After payroll signs with its exact From domain | 1,900 | 0 | 200 |
-| After day-two payroll signing failure | 1,900 | 44 | 244 |
-
-At baseline, payroll's SPF check and DKIM signature pass on the vendor's domains. Neither identifier aligns with payroll's visible From domain. Adding the exact-domain payroll signature clears all 100 approved failures at relaxed alignment. A later failure on selector `pay-b` exposes 44 observations across both receivers on November 19. Even after payroll is repaired, strict alignment still exposes 200 approved alerts signed by a parent domain. The 50 failing unattributed observations and 10 passing unattributed observations remain a separate open ownership question in every replay.
-
-These numbers measure hypothetical eligibility for a receiver's handling of DMARC failures. Receivers can apply local policy. Aggregate reports contain grouped observations and cannot establish actual final delivery, distinct messages across receivers, or whether a message was malicious.
-
-## Evidence model
-
-- **Corpus.** Each scenario includes four daily reports from two synthetic receivers, one exact redelivery and four disputed deliveries from two additional reporters. The four accepted reports contain 20 aggregate rows. All addresses and domains belong to the synthetic exercise. The XML format uses the DMARC 2.0 namespace and the aggregate reporting elements for observations, identities and raw authentication results. [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990.html)
-- **Intake order.** Parse supported fields and compute a SHA-256 digest of canonical XML. Group by receiver name, policy domain and report ID. Match canonical copies once. If an ID has conflicting content, quarantine every version of that ID. For distinct IDs from the same receiver and policy, quarantine both groups if their inclusive UTC reporting windows overlap. Different receiver organizations can cover the same interval. This deliberately conservative policy excludes ambiguous coverage even where a human might later prove the messages disjoint. XML record reordering is treated as a content change. Real report transport authentication and sender alias resolution fall outside the fixture.
-- **Ownership.** A synthetic service owner's inventory records an approval reference for each authorized combination of source IP, visible From and envelope From. Unmatched records remain unattributed. One unmatched stream shares the payroll IP and a passing payroll-domain DKIM signature. Its envelope identity differs, so it remains open for review. An inventory match here is an exercise assumption about a sending stream; message-level authorization would need additional independent evidence.
-- **Authentication.** Raw authentication evidence comes from the receiver. For each reported DKIM signature and the eligible MAIL FROM SPF identity, require a passing result and a matching domain. One qualifying method suffices. A failing signature with the correct domain and a passing signature with the wrong domain can coexist in the same record. The evaluator keeps both. Its relaxed results are tested against the separately emitted receiver verdict for each mechanism. This lab does not perform cryptographic DKIM verification or repeat SPF lookups. [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html)
-- **Organizational domains.** Strict comparison uses the exact normalized domain. Relaxed comparison uses the longest label-boundary match in the explicit exercise registry. Unmapped domains are quarantined. The registry stands in for organizational-domain determination for these reserved names. The model covers no public DNS tree walk, public-suffix discovery, SMTP null sender, missing envelope identity or Internet-wide report formats. [RFC 9989, section 4](https://www.rfc-editor.org/rfc/rfc9989.html#section-4)
-- **Supported inputs.** The parser accepts plain UTF-8 XML within a 2 MB per-file limit, an explicit matching policy domain, relaxed published alignment, and a monitoring policy. Each inclusive time interval fits a single UTC date, so the date view never prorates aggregate rows across days. XML declarations beyond the prolog, including DTDs, are outside the input profile. Parsing is a bounded exercise-specific normalization, not full schema validation.
-- **Reconciliation.** An independent acceptance matrix fixes expected volume and exposure for all six views. Tests also reconcile source and daily totals, regroup and redeliver inputs, change payloads under an existing ID, exercise shared-IP ownership boundaries, and localize the regression to a selector and reporting day. A byte-for-byte replay check detects stale published data.
-
-The service inventory, acceptance matrix and complete receiver inputs are in [fixtures](fixtures).
-
-All 19 checked-in XML files also passed a separate validation against the published XML Schema. Schema validation measures document structure; the two conflicting and two overlapping reports are structurally valid and are still excluded by the intake controls. [RFC 9990, Appendix A](https://www.rfc-editor.org/rfc/rfc9990.html#appendix-A)
+`--check` compares freshly replayed XML with the published report byte for byte. To evaluate a different fixture directory, run `python engine.py --fixtures PATH --output result.json`. The viewer’s build and verification commands are in the [README](README.md).

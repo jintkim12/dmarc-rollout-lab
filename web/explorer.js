@@ -67,6 +67,37 @@ function records(policy, source) {
   el("day").onchange = () => records(policy,source);
 }
 
+function inspectSample(rows) {
+  // Prefer a failing row when one exists. The full receiver record table stays available.
+  const example = rows.find(r => !r.aligned) || rows[0];
+  el("domain").textContent = example.header_from;
+  el("sample-meta").textContent = example.reporter + " · " + example.day + " · " +
+    n(example.count) + " observations in this row";
+  el("sample-link").href = "fixtures/" + encodeURIComponent(stageKey) + "/" + encodeURIComponent(example.file);
+  const tests = [...example.spf.map(a=>({...a, method:"SPF"})), ...example.dkim.map(a=>({...a, method:"DKIM"}))];
+  el("sample-evidence").replaceChildren(...tests.map(a => {
+    const row = make("tr"), identity = make("td",a.domain,"identifier");
+    if (a.selector) identity.append(make("small","selector " + a.selector));
+    row.append(make("th",a.method), identity, make("td",a.result), make("td",a.domain_matches ? "Matched" : "Different domain"));
+    return row;
+  }));
+  const failedSignature = example.dkim.find(a=>a.domain_matches && a.result !== "pass");
+  const passing = tests.find(a=>a.aligned);
+  let diagnosis;
+  if (passing) {
+    diagnosis = passing.method + " passed for " + passing.domain + ". That identity aligns with the From address under the selected policy.";
+  } else if (failedSignature) {
+    diagnosis = "The signing domain matches. The signature under " + failedSignature.selector +
+      " failed verification in this report. No other passing identity aligned.";
+  } else {
+    const authenticated = [...new Set(tests.filter(a=>a.result==="pass").map(a=>a.domain))];
+    diagnosis = authenticated.length
+      ? "The receiver authenticated " + authenticated.join(" and ") + ". None of the passing identities aligned with " + example.header_from + "."
+      : "The receiver recorded no passing SPF or DKIM identity for this row.";
+  }
+  el("diagnosis").textContent = diagnosis;
+}
+
 function sources(policy) {
   let selected = policy.sources.find(s => s.id === sourceKey);
   if (!selected) {
@@ -78,14 +109,10 @@ function sources(policy) {
     button.type = "button";
     button.setAttribute("aria-pressed", String(s.id === selected.id));
     button.setAttribute("aria-label", s.label + ", " + n(s.aligned) + " aligned, " + n(s.failed) + " failed");
-    const bar = make("span", undefined, "bar");
-    bar.setAttribute("aria-hidden","true");
-    for (const [cls,count] of [["bar-good",s.aligned],["bar-bad",s.failed]]) {
-      const part = make("i",undefined,cls);
-      part.style.width = (s.volume ? 100 * count / s.volume : 0) + "%";
-      bar.append(part);
-    }
-    button.append(make("span",s.label),bar,make("span",n(s.failed) + " failed","row-count"));
+    const label = make("span",s.label);
+    label.append(make("small", n(s.volume) + " reported"));
+    const count = make("span", n(s.failed) + " failed", s.failed ? "row-count loss" : "row-count");
+    button.append(label, count);
     button.onclick = () => {
       sourceKey = s.id;
       el("day").value = "";
@@ -96,22 +123,26 @@ function sources(policy) {
   }));
   const approved = selected.classification.toLowerCase() === "approved";
   el("selected").textContent = selected.label;
-  const attestation = policy.rows.find(row => row.source_id === selected.id && row.approval);
-  const inventoryLink = make("a",attestation ? "Owner approval " + attestation.approval : "No matching owner approval");
-  inventoryLink.href = "fixtures/inventory.json";
-  el("classification").replaceChildren(inventoryLink);
+  const itsRows = policy.rows.filter(r=>r.source_id===selected.id);
+  const attestation = itsRows.find(row => row.approval);
+  el("classification").textContent=attestation ? "Owner record " + attestation.approval + " ↗" : "Check sender inventory ↗";
+  el("classification").href = "fixtures/inventory.json";
+  el("approval-state").textContent=approved ? "Owner-approved stream" : "No matching owner record";
   let outcome = n(selected.failed) + " of " + n(selected.volume) + " reported messages failed DMARC.";
   if (!selected.failed) outcome = "All " + n(selected.volume) + " reported messages passed DMARC.";
   el("decision").textContent = outcome + (approved ? "" : " The aggregate report alone cannot establish who sent them.");
   el("spf").textContent=n(selected.spf_aligned);
   el("dkim").textContent=n(selected.dkim_aligned);
   el("total-source").textContent=n(selected.volume);
+  inspectSample(itsRows);
   records(policy,selected);
 }
 
 function render() {
   const stage = report.scenarios.find(s => s.id === stageKey);
   const policy = stage.policies.find(p => p.id === policyKey);
+  const period = policy.days.map(d=>d.day);
+  el("period").textContent="Synthetic reports · " + period[0] + " to " + period[period.length-1];
   switches("stages",report.scenarios,stageKey,stageNames,key => {stageKey=key;render();});
   switches("modes",stage.policies,policyKey,policyNames,key => {policyKey=key;render();});
   el("mode-note").textContent = policyKey === "relaxed"
